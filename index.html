@@ -244,7 +244,7 @@
 
 <div class="container" id="main-container">
   <h1><span onclick="goHome()" style="color: #0054A6; cursor: pointer;">Chip</span><span onclick="goHome()" style="color: #8e44ad; cursor: pointer;">Cost</span></h1>
-  <p class="subtitle">输入芯片型号，获取 AI 分析的推荐成本</p>
+  <p class="subtitle" id="siteSubtitle">输入芯片型号，获取 AI 分析的推荐成本</p>
   <div class="search-box">
     <div class="input-wrapper">
       <input type="text" id="partInput" name="chipcost_part_query" placeholder="例如：STM32F103C8T6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
@@ -419,6 +419,18 @@ async function fetchStats() {
         <div>累计芯片查询次数：<span style="color:#3498db; font-weight:bold;">${data.totalChipQuery}</span>次</div>
         <div>今日芯片代理平台API已用额度：<span style="color:${quotaColor}; font-weight:bold;">${displayQuota}</span><span style="color:#2c3e50; font-weight:bold;">/1000</span></div>
         <div>累计API调用次数：<span style="color:#3498db; font-weight:bold;">${data.totalApiCall}</span>次</div>`;
+
+      // 【V2.22】今日代理平台额度达到 1000 时副标题改红字告警；次日额度归零后自动恢复原文案
+      const subtitleEl = document.getElementById('siteSubtitle');
+      if (subtitleEl) {
+        if (data.todayQuota >= 1000) {
+          subtitleEl.textContent = '芯片代理平台当日API额度已耗尽，继续查询可能导致计算结果失真，建议明日额度恢复后再使用本网站';
+          subtitleEl.style.color = '#e74c3c';
+        } else {
+          subtitleEl.textContent = '输入芯片型号，获取 AI 分析的推荐成本';
+          subtitleEl.style.color = '';
+        }
+      }
     } else { tooltip.textContent = data.error || '获取用量失败'; }
   } catch (e) { tooltip.textContent = '网络异常，无法获取'; }
 }
@@ -517,6 +529,7 @@ async function fetchTrending(isRefresh = false) {
     if (excludeStr) url += '&exclude=' + encodeURIComponent(excludeStr);
     const resp = await fetch(url);
     const data = await resp.json();
+    fetchStats();  // 【V2.22】换一换按真实 DeepSeek 调用次数记账后，刷新统计浮层
     if (data.status === 'success' && data.topics && data.topics.length > 0) {
       renderTrendingList(data.topics);
       
