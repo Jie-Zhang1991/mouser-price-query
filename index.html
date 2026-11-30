@@ -196,6 +196,15 @@
     #trending-box {
       margin-bottom: 16px;
     }
+
+    /* 手机端：右上角三个图标整体上移 8px（20px -> 12px） */
+    .top-right-actions { top: 12px; }
+
+    /* 手机端：四大平台卡片信息值缩小一号（14px -> 13px），标签字保持不变 */
+    .source-section .info-value { font-size: 13px; }
+
+    /* 手机端：未完全匹配提示语整句换行显示（PC 端默认 inline，视觉不变） */
+    .pn-note { display: block; }
   }
 </style>
 </head>
@@ -689,7 +698,7 @@ async function testApis() {
 function formatPartNumber(displayPn, searchPn) {
   if (!displayPn) return '-';
   const a = String(displayPn).trim().toLowerCase(), b = String(searchPn || '').trim().toLowerCase();
-  return a === b ? '<span class="pn-match">' + escapeHtml(displayPn) + '</span>' : '<span class="pn-mismatch">' + escapeHtml(displayPn) + '（型号未完全匹配，注意甄别）</span>';
+  return a === b ? '<span class="pn-match">' + escapeHtml(displayPn) + '</span>' : '<span class="pn-mismatch">' + escapeHtml(displayPn) + '<span class="pn-note">（型号未完全匹配，注意甄别）</span></span>';
 }
 
 function copyText(text, element) {
