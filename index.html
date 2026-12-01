@@ -148,9 +148,9 @@
   .top-icon-btn:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
   .top-icon-btn svg { stroke: #2c3e50; }
   .user-tooltip { position: absolute; top: 46px; right: 0; background: #fff; color: #2c3e50; border: 1px solid #e0e6ed; padding: 10px 14px; border-radius: 8px; font-size: 13px; white-space: nowrap; width: max-content; opacity: 0; visibility: hidden; transition: all 0.3s; pointer-events: none; line-height: 1.8; box-shadow: 0 4px 15px rgba(0,0,0,0.15); text-align: left; }
-  .top-icon-btn:hover .user-tooltip, .top-icon-btn.show .user-tooltip { opacity: 1; visibility: visible; top: 41px; pointer-events: auto; }
+  .top-icon-btn:hover:not(.dismissed) .user-tooltip, .top-icon-btn.show .user-tooltip { opacity: 1; visibility: visible; top: 41px; pointer-events: auto; }
   .admin-menu { position: absolute; top: 46px; right: 0; background: #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); padding: 8px 0; min-width: 170px; opacity: 0; visibility: hidden; transition: all 0.3s; border: 1px solid #e0e6ed; z-index: 1001; }
-  .top-icon-btn.show .admin-menu { opacity: 1; visibility: visible; top: 41px; }
+  .top-icon-btn:hover:not(.dismissed) .admin-menu, .top-icon-btn.show .admin-menu { opacity: 1; visibility: visible; top: 41px; }
   .admin-menu-item { padding: 10px 16px; font-size: 14px; color: #2c3e50; cursor: pointer; transition: background 0.2s; text-align: left; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .admin-menu-item:hover { background: #f0f7ff; color: #3498db; }
   .footer { position: absolute; bottom: 20px; width: 100%; text-align: center; font-size: 11px; color: #7f8c8d; }
@@ -855,9 +855,17 @@ const statsProfile = document.getElementById('statsProfile');
 const settingsProfile = document.getElementById('settingsProfile');
 const userProfile = document.getElementById('userProfile');
 
-statsProfile.addEventListener('click', function(e) { e.stopPropagation(); settingsProfile.classList.remove('show'); userProfile.classList.remove('show'); this.classList.toggle('show'); });
-userProfile.addEventListener('click', function(e) { e.stopPropagation(); settingsProfile.classList.remove('show'); statsProfile.classList.remove('show'); this.classList.toggle('show'); });
-settingsProfile.addEventListener('click', function(e) { e.stopPropagation(); statsProfile.classList.remove('show'); userProfile.classList.remove('show'); this.classList.toggle('show'); });
+const topIcons = [statsProfile, settingsProfile, userProfile];
+function toggleTopIcon(el) {
+  const wasOpen = el.classList.contains('show');
+  topIcons.forEach(x => { x.classList.remove('show'); x.classList.remove('dismissed'); });
+  if (wasOpen) el.classList.add('dismissed');
+  else el.classList.add('show');
+}
+statsProfile.addEventListener('click', function(e) { e.stopPropagation(); toggleTopIcon(this); });
+userProfile.addEventListener('click', function(e) { e.stopPropagation(); toggleTopIcon(this); });
+settingsProfile.addEventListener('click', function(e) { e.stopPropagation(); toggleTopIcon(this); });
+topIcons.forEach(el => el.addEventListener('mouseleave', function() { this.classList.remove('dismissed'); }));
 document.addEventListener('click', function() { statsProfile.classList.remove('show'); settingsProfile.classList.remove('show'); userProfile.classList.remove('show'); });
 
 async function query() {
@@ -1122,7 +1130,7 @@ async function querySubstitute(isRefresh = false) {
       data.alternatives.forEach(alt => {
         const tierTag = alt.match_type === 'same'
           ? '<span style="color:#1e8e5a; font-weight:bold;">核心参数等同</span>'
-          : '<span style="color:#b9770e; font-weight:bold;">参数接近·需微调</span>';
+          : '<span style="color:#b9770e; font-weight:bold;">参数接近</span>';
         html += '<td style="font-size:12px;color:#555;line-height:1.5;">' + tierTag + '<br>' + escapeHtml(alt.reason) + '</td>';
       });
       html += '</tr></tbody></table></div>';
