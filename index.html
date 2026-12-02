@@ -57,9 +57,12 @@
   .history-dropdown.show { display: block; }
   .history-item { padding: 10px 18px; font-size: 13px; color: #5a6c7d; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .history-item:hover { background: #eef2f6; color: #2980b9; }
-  .history-more { padding: 9px 18px; font-size: 13px; color: #2980b9; text-align: center; cursor: pointer; border-top: 1px solid #e6eaee; margin-top: 4px; }
+  .history-footer { display: flex; align-items: center; border-top: 1px solid #e6eaee; margin-top: 4px; }
+  .history-footer.split { justify-content: space-between; }
+  .history-footer.solo { justify-content: center; }
+  .history-more { padding: 9px 18px; font-size: 13px; color: #2980b9; text-align: center; cursor: pointer; }
   .history-more:hover { background: #eef2f6; }
-  .history-clear { padding: 9px 18px; font-size: 13px; color: #95a5a6; text-align: center; cursor: pointer; border-top: 1px solid #e6eaee; margin-top: 4px; }
+  .history-clear { padding: 9px 18px; font-size: 13px; color: #95a5a6; text-align: center; cursor: pointer; }
   .history-clear:hover { color: #e74c3c; }
   button { padding: 14px 20px; font-size: 15px; background: #3498db; color: #fff; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: background 0.3s, transform 0.2s; white-space: nowrap; box-shadow: 0 4px 10px rgba(52,152,219,0.2); outline: none; }
   button:hover { background: #2980b9; transform: translateY(-1px); }
@@ -780,10 +783,13 @@ function renderHistoryDropdown() {
   for (const it of shown) {
     html += '<div class="history-item" data-part="' + escapeHtml(it) + '">' + escapeHtml(it) + '</div>';
   }
-  if (matched.length > HISTORY_COLLAPSED_COUNT) {
+  const hasMore = matched.length > HISTORY_COLLAPSED_COUNT;
+  html += '<div class="history-footer ' + (hasMore ? 'split' : 'solo') + '">';
+  if (hasMore) {
     html += '<div class="history-more" id="historyMore">' + (historyExpanded ? '收起' : '显示更多') + '</div>';
   }
   html += '<div class="history-clear" id="historyClear">清除历史</div>';
+  html += '</div>';
   historyDropdownEl.innerHTML = html;
   historyDropdownEl.classList.add('show');
 }
@@ -939,7 +945,7 @@ async function query() {
     const resp = await fetch(url, { signal: controller.signal });
     const data = await resp.json();
     if (!resp.ok || data.error) { resultDiv.innerHTML = '<div class="error">' + (data.error || '查询失败') + '</div>'; trendingBox.style.display = 'block'; return; }
-    if (!data.shouldCost) { resultDiv.innerHTML = '<div class="error" style="color:#0C447C; background:#EEF3F8; border-left-color:#185FA5;">AI未能检索到此型号的价格信息。</div>'; trendingBox.style.display = 'block'; return; }
+    if (!data.shouldCost) { resultDiv.innerHTML = '<div class="error" style="color:#0C447C; background:#D9E8F7; border-left-color:#185FA5;">AI未能检索到所查询型号的任何价格信息。</div>'; trendingBox.style.display = 'block'; return; }
 
     let html = '<div class="should-cost-card">';
     html += '<div class="should-cost-label">SHOULD COST 推荐值</div>';
@@ -1108,7 +1114,7 @@ async function querySubstitute(isRefresh = false) {
 
     if (data.error) { subDiv.innerHTML = '<div class="error">' + data.error + '</div>'; trendingBox.style.display = 'block'; return; }
     if (data.status === 'not_found') {
-      if (!isRefresh) { subDiv.innerHTML = '<div class="error">AI未能检索到查询型号的任何信息，请检查所输入型号是否准确。</div>'; trendingBox.style.display = 'block'; }
+      if (!isRefresh) { subDiv.innerHTML = '<div class="error" style="color:#0C447C; background:#D9E8F7; border-left-color:#185FA5;">AI未能检索到所查询型号的任何参数信息，请检查芯片型号是否准确。</div>'; trendingBox.style.display = 'block'; }
       else if(refreshOverlay) { refreshOverlay.innerHTML = '<span style="color:#e74c3c;">未能找到更多替代型号</span>'; setTimeout(() => refreshOverlay.remove(), 2000); }
       return;
     }
